@@ -1,0 +1,341 @@
+/* The Emerald Christmas — page shell & festive Christmas wishing card. */
+
+:root {
+  --obsidian: #020604;
+  --emerald: #00E676;
+  --mint: #A4FFD0;
+  --gold: #D9A23B;
+  --gold-bright: #FFE3A3;
+  --crimson: #B71C2B;
+  --crimson-deep: #7A0E19;
+  --pine: #0B5D36;
+  --cream: #FFFDF7;
+  --parchment: #F6EBD6;
+  --ink: #1C2B22;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--obsidian);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--obsidian);
+}
+
+/* ------------------ Festive Christmas Wishing Card ------------------ */
+
+.card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  perspective: 1100px;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 40, 26, 0.36), rgba(2, 6, 4, 0.78) 74%);
+  opacity: 1;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+}
+
+.card-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.christmas-card {
+  position: relative;
+  width: min(100%, 468px);
+  padding: 2.1rem 2.15rem 1.7rem;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 232, 179, 0.45), transparent 58%),
+    linear-gradient(168deg, var(--cream) 0%, var(--parchment) 100%);
+  /* Layered crimson-velvet mat & gold foil frame like a real printed card */
+  border: 5px solid var(--crimson);
+  outline: 2px solid rgba(255, 227, 163, 0.72);
+  outline-offset: -9px;
+  box-shadow:
+    0 28px 75px rgba(0, 0, 0, 0.8),
+    0 0 48px rgba(217, 162, 59, 0.22),
+    0 0 80px rgba(0, 230, 118, 0.14),
+    inset 0 0 28px rgba(183, 28, 43, 0.08);
+  text-align: center;
+  color: var(--ink);
+  overflow: hidden;
+  transform: translateY(0) scale(1) rotateX(0deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+.card-overlay.is-hidden .christmas-card {
+  transform: translateY(-24px) scale(0.92) rotateX(8deg);
+}
+
+/* Festive candy-cane diagonal trim subtly framing inner edge */
+.christmas-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  padding: 3px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(183, 28, 43, 0.9) 0px,
+    rgba(183, 28, 43, 0.9) 8px,
+    rgba(255, 245, 224, 0.95) 8px,
+    rgba(255, 245, 224, 0.95) 15px,
+    rgba(11, 93, 54, 0.9) 15px,
+    rgba(11, 93, 54, 0.9) 23px
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.card-garland {
+  position: absolute;
+  top: 4px;
+  width: 96px;
+  height: 88px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+}
+
+.garland-left {
+  left: 4px;
+}
+
+.garland-right {
+  right: 4px;
+}
+
+.card-crest {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+  filter: drop-shadow(0 4px 10px rgba(183, 28, 43, 0.28));
+}
+
+.card-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.card-title {
+  margin: 0;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1.65rem, 4.5vw, 2.1rem);
+  letter-spacing: 0.01em;
+  color: var(--crimson-deep);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.55rem auto 0.65rem;
+  width: 68%;
+}
+
+.card-divider span {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.card-divider i {
+  font-style: normal;
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
+.card-subtitle {
+  margin: 0 0 1.25rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #46574c;
+}
+
+.card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-label {
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.field input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid rgba(11, 93, 54, 0.25);
+  background: rgba(255, 255, 255, 0.88);
+  color: #13251a;
+  font: 600 0.86rem/1.2 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  outline: none;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.field input::placeholder {
+  color: rgba(28, 43, 34, 0.35);
+  font-weight: 400;
+}
+
+.field input:focus {
+  border-color: var(--crimson);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(183, 28, 43, 0.14);
+}
+
+.card-ribbon-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0 0 1.25rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(11, 93, 54, 0.1), rgba(217, 162, 59, 0.16));
+  border: 1px dashed rgba(183, 28, 43, 0.34);
+}
+
+.wax-seal {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e03444, var(--crimson-deep));
+  color: var(--gold-bright);
+  font-size: 0.72rem;
+  box-shadow: 0 2px 6px rgba(122, 14, 25, 0.35);
+}
+
+.card-preview {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--pine);
+  word-break: break-word;
+}
+
+.card-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.92rem 1.2rem;
+  border: 1.5px solid rgba(255, 227, 163, 0.7);
+  border-radius: 12px;
+  cursor: pointer;
+  font: 600 0.84rem/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  color: #fffaf0;
+  background: linear-gradient(135deg, #c92031 0%, #991220 55%, #0e6b3d 125%);
+  box-shadow:
+    0 10px 26px rgba(153, 18, 32, 0.36),
+    inset 0 1px 0 rgba(255, 236, 189, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.card-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgba(153, 18, 32, 0.48),
+    0 0 20px rgba(217, 162, 59, 0.35);
+  filter: brightness(1.07);
+}
+
+.card-btn:active {
+  transform: translateY(0);
+}
+
+.card-btn .btn-star {
+  color: var(--gold-bright);
+}
+
+.card-footer-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.45em;
+  color: rgba(11, 93, 54, 0.55);
+}
+
+@media (max-width: 480px) {
+  .christmas-card {
+    padding: 1.75rem 1.25rem 1.4rem;
+  }
+  .card-garland {
+    width: 74px;
+    height: 68px;
+  }
+  .card-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  text-align: center;
+  color: var(--mint);
+  font: 400 1rem/1.5 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
