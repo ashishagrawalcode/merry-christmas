@@ -74,7 +74,8 @@ export function characterCountFor(config, viewportWidth, viewportHeight) {
     : false;
   const compact = Math.min(viewportWidth, viewportHeight) < 560 || coarse;
   const raw = config.tree.characterCount * areaFactor * (compact ? perf.compactFactor : 1);
-  return Math.round(clamp(raw, perf.minCharacters, perf.maxCharacters));
+  const minChars = compact ? 950 : perf.minCharacters;
+  return Math.round(clamp(raw, minChars, perf.maxCharacters));
 }
 
 const foliageTaper = (u) => 0.78 + 0.22 * Math.sqrt(Math.max(0, 1 - u));

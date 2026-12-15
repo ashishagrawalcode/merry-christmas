@@ -121,6 +121,7 @@ function beginExperience() {
     cardOverlay.addEventListener('transitionend', hideCard, { once: true });
     setTimeout(hideCard, 720);
   }
+  setTimeout(onResize, 320);
 
   if (typeof window.va === 'function') {
     window.va('event', { name: 'TreeLit' });
@@ -302,6 +303,7 @@ canvas.style.cursor = 'grab';
 canvas.addEventListener('pointerdown', (event) => {
   if (!state.started || state.reduced || !tree) return;
   canvas.setPointerCapture(event.pointerId);
+  if (event.pointerType !== 'mouse') state.hoverActive = 0;
   const p = localPoint(event);
   pointers.set(event.pointerId, p);
   state.sinceInput = 0;
@@ -392,6 +394,12 @@ canvas.addEventListener('pointermove', (event) => {
 function endPointer(event) {
   pointers.delete(event.pointerId);
   if (pointers.size < 2) pinchStart = null;
+  if (!drag && pointers.size === 1) {
+    const [remId, remP] = [...pointers.entries()][0];
+    drag = { kind: 'orbit', id: remId, lastX: remP.x, lastY: remP.y, lastT: performance.now() };
+    state.vel = 0;
+    return;
+  }
   if (!drag || drag.id !== event.pointerId) return;
 
   if (drag.kind === 'gift') {
@@ -447,6 +455,7 @@ window.addEventListener('keydown', (event) => {
 
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

@@ -56,6 +56,8 @@ main {
   display: grid;
   place-items: center;
   padding: 1.25rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   perspective: 1100px;
   background: radial-gradient(circle at 50% 45%, rgba(10, 40, 26, 0.36), rgba(2, 6, 4, 0.78) 74%);
   opacity: 1;
@@ -70,7 +72,10 @@ main {
 
 .christmas-card {
   position: relative;
-  width: min(100%, 468px);
+  width: 100%;
+  max-width: 468px;
+  min-width: 0;
+  margin: auto;
   padding: 2.1rem 2.15rem 1.7rem;
   border-radius: 20px;
   background:
@@ -196,7 +201,7 @@ main {
 
 .card-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
   margin-bottom: 1rem;
   text-align: left;
@@ -206,6 +211,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 .field-label {
@@ -218,6 +224,7 @@ main {
 
 .field input {
   width: 100%;
+  min-width: 0;
   padding: 0.7rem 0.85rem;
   border-radius: 10px;
   border: 1.5px solid rgba(11, 93, 54, 0.25);
@@ -315,16 +322,37 @@ main {
   color: rgba(11, 93, 54, 0.55);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+  .card-overlay {
+    padding: max(0.85rem, env(safe-area-inset-top)) 0.85rem max(0.85rem, env(safe-area-inset-bottom));
+  }
   .christmas-card {
-    padding: 1.75rem 1.25rem 1.4rem;
+    padding: 1.55rem 1.15rem 1.3rem;
+    border-width: 4px;
+    outline-offset: -8px;
   }
   .card-garland {
-    width: 74px;
-    height: 68px;
+    width: 68px;
+    height: 62px;
+  }
+  .card-title {
+    font-size: 1.55rem;
+  }
+  .card-subtitle {
+    font-size: 0.84rem;
+    margin-bottom: 1rem;
   }
   .card-fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .field input {
+    font-size: 16px; /* prevents iOS Safari auto-zoom on focus */
+    padding: 0.65rem 0.8rem;
+  }
+  .card-btn {
+    padding: 0.85rem 1rem;
+    font-size: 0.82rem;
   }
 }
 

@@ -84,7 +84,14 @@ function createRenderTarget(gl, width, height, withDepth = false) {
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
   }
 
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (!ok) {
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(tex);
+    if (depthRb) gl.deleteRenderbuffer(depthRb);
+    return null;
+  }
   return { fbo, tex, depthRb, width, height };
 }
 
@@ -146,7 +153,7 @@ void main() {
 `;
 
 const STAR_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vLocal;
 in vec3 vColor;
 in float vAlpha;
@@ -166,7 +173,7 @@ void main() {
 `;
 
 const ATMOS_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vUv;
 uniform vec2 uCenter;
 uniform vec2 uRadii;
@@ -207,7 +214,7 @@ void main() {
 `;
 
 const GIFT_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec4 vColor;
 out vec4 fragColor;
 void main() {
@@ -272,7 +279,7 @@ void main() {
 `;
 
 const WOOD_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec3 vNormal;
 in float vTone;
 in float vAlpha;
@@ -299,11 +306,13 @@ void main() {
 
 const GLYPH_VS = `#version 300 es
 precision highp float;
+precision highp int;
+precision highp sampler2D;
 
 layout(location = 0) in vec2 aCorner;
 layout(location = 1) in float aGlyphId;
 
-uniform sampler2D uGlyphData;
+uniform highp sampler2D uGlyphData;
 
 uniform float uTime;
 uniform float uMotion;
@@ -531,7 +540,7 @@ void main() {
 `;
 
 const GLYPH_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D uAtlas;
 in vec2 vUv;
 in vec3 vColor;
@@ -880,7 +889,7 @@ void main() {
 `;
 
 const EMBER_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vLocal;
 in vec3 vColor;
 in float vAlpha;
@@ -955,7 +964,7 @@ void main() {
 `;
 
 const BULB_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vLocal;
 in vec3 vColor;
 in float vLevel;
@@ -1039,7 +1048,7 @@ void main() {
 `;
 
 const BRIGHT_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D uTex;
 in vec2 vUv;
 out vec4 fragColor;
@@ -1052,7 +1061,7 @@ void main() {
 `;
 
 const BLUR_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uStep;
 in vec2 vUv;
@@ -1068,7 +1077,7 @@ void main() {
 `;
 
 const COMPOSITE_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D uScene;
 uniform sampler2D uBloomQ;
 uniform sampler2D uBloomE;
@@ -1092,7 +1101,7 @@ void main() {
 `;
 
 const VIGNETTE_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform vec3 uBg;
 in vec2 vUv;
 out vec4 fragColor;
@@ -1220,15 +1229,28 @@ export class Renderer {
     gl.enableVertexAttribArray(3);
     gl.vertexAttribPointer(3, 2, gl.FLOAT, false, woodStride, 36);
 
-    this.glyphVao = gl.createVertexArray();
-    gl.bindVertexArray(this.glyphVao);
     const gQuadBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, gQuadBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
+
+    this.glyphBackVao = gl.createVertexArray();
+    gl.bindVertexArray(this.glyphBackVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gQuadBuf);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.glyphIdBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphIdBuf);
+    this.glyphBackIdBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphBackIdBuf);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(1, 1);
+
+    this.glyphFrontVao = gl.createVertexArray();
+    gl.bindVertexArray(this.glyphFrontVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gQuadBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.glyphFrontIdBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphFrontIdBuf);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(1, 1);
@@ -1403,7 +1425,9 @@ export class Renderer {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphIdBuf);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphBackIdBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphFrontIdBuf);
       gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, this.woodBuf);
@@ -1499,7 +1523,8 @@ export class Renderer {
     const t = this.config.tree;
     const extent = t.height * Math.cos(t.tilt) + t.baseRadius * Math.sin(t.tilt);
     let baseScale = (height * t.viewportFill) / extent;
-    baseScale = Math.min(baseScale, (width * 0.90) / (2 * t.baseRadius * 1.12));
+    const widthPad = width < 640 ? 0.80 / (2 * t.baseRadius * 1.18) : 0.90 / (2 * t.baseRadius * 1.12);
+    baseScale = Math.min(baseScale, width * widthPad);
 
     const cam = this.camera;
     cam.focal = t.cameraDistance;
@@ -1538,13 +1563,24 @@ export class Renderer {
     const ew = Math.max(2, Math.round(cw / 8));
     const eh = Math.max(2, Math.round(ch / 8));
 
-    this.fbos = {
-      scene: createRenderTarget(gl, cw, ch, true),
-      qA: createRenderTarget(gl, qw, qh),
-      qB: createRenderTarget(gl, qw, qh),
-      eA: bloomMode >= 2 ? createRenderTarget(gl, ew, eh) : null,
-      eB: bloomMode >= 2 ? createRenderTarget(gl, ew, eh) : null,
-    };
+    const scene = createRenderTarget(gl, cw, ch, true);
+    const qA = createRenderTarget(gl, qw, qh);
+    const qB = createRenderTarget(gl, qw, qh);
+    const eA = bloomMode >= 2 ? createRenderTarget(gl, ew, eh) : null;
+    const eB = bloomMode >= 2 ? createRenderTarget(gl, ew, eh) : null;
+
+    if (!scene || !qA || !qB) {
+      for (const rt of [scene, qA, qB, eA, eB]) {
+        if (!rt) continue;
+        gl.deleteFramebuffer(rt.fbo);
+        gl.deleteTexture(rt.tex);
+        if (rt.depthRb) gl.deleteRenderbuffer(rt.depthRb);
+      }
+      this.fbos = null;
+      return;
+    }
+
+    this.fbos = { scene, qA, qB, eA, eB };
   }
 
   uploadStarsIfNeeded() {
@@ -1962,7 +1998,6 @@ export class Renderer {
     gl.uniform3fv(ug.uBark1, this.barkPal[1]);
     gl.uniform3fv(ug.uBark2, this.barkPal[2]);
 
-    gl.bindVertexArray(this.glyphVao);
     // Split back foliage (z2 < 0) and front foliage (z2 >= 0) around the solid 3D wooden trunk & branches
     let midSplit = n;
     for (let i = 0; i < n; i++) {
@@ -1973,8 +2008,9 @@ export class Renderer {
     }
 
     if (midSplit > 0) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphIdBuf);
-      gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphBackIdBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, sortedIds.subarray(0, midSplit));
+      gl.bindVertexArray(this.glyphBackVao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, midSplit);
     }
 
@@ -2010,9 +2046,9 @@ export class Renderer {
     if (midSplit < n) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(this.prog.glyph);
-      gl.bindVertexArray(this.glyphVao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphIdBuf);
-      gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, midSplit * 4);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.glyphFrontIdBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, sortedIds.subarray(midSplit, n));
+      gl.bindVertexArray(this.glyphFrontVao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n - midSplit);
     }
 
