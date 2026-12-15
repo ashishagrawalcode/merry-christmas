@@ -63,20 +63,16 @@ You can also override the default text via URL query parameter:
 | `js/renderer.js` | WebGL2 instanced renderer, GPU shaders, low-res bloom, and Canvas 2D fallback |
 | `js/main.js` | Card lifecycle, clock, input handling, reduced-motion, and adaptive governor |
 | `vercel.json` | Static headers and clean URL configuration for Vercel |
-| `.github/workflows/pages.yml` | GitHub Actions workflow for GitHub Pages deployment |
 
 ---
 
-## Deployment
+## Deployment (Vercel + Web Analytics)
 
-### Option 1: GitHub Pages
-1. Open **Settings → Pages** in your GitHub repository (`ashishagrawalcode/merry-christmas`).
-2. Under **Build and deployment**, set **Source** to **GitHub Actions** (uses `.github/workflows/pages.yml`) or **Deploy from a branch** (`main` / `(root)`).
-3. Your site will be live at `https://ashishagrawalcode.github.io/merry-christmas/`.
+This repository is connected to Vercel and deploys automatically on every push to `main`. Vercel Web Analytics (`/_vercel/insights/script.js`) is wired into `index.html` and fires a `TreeLit` custom event when a visitor opens the card.
 
-### Option 2: Vercel
+1. In your Vercel project dashboard, open the **Analytics** tab and click **Enable** so Vercel serves `/_vercel/insights/script.js`.
+2. Or deploy manually from CLI:
 ```bash
 vercel login
 vercel --prod
 ```
-Or import `ashishagrawalcode/merry-christmas` directly in the Vercel dashboard (Framework Preset: **Other**, Output Directory: `.`).

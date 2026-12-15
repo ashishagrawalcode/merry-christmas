@@ -122,6 +122,10 @@ function beginExperience() {
     setTimeout(hideCard, 720);
   }
 
+  if (typeof window.va === 'function') {
+    window.va('event', { name: 'TreeLit' });
+  }
+
   if (state.reduced) {
     stopLoop();
     renderStill();
